@@ -1,4 +1,4 @@
-import { exec } from 'child_process'
+import { execFile } from 'child_process'
 
 // fs.cp since 16.7
 export const requiredNodeVersion = [16, 7]
@@ -43,7 +43,7 @@ export const checkVersion = (): void => {
   const [M, m] = process.version
     .slice(1) // drop 'v'
     .split('.') // split into major and minor
-    .map((x) => parseInt(x, 10))
+    .map((x) => Number.parseInt(x, 10))
   const [R, r] = requiredNodeVersion
   if (M < R || (M === R && m < r)) {
     const requiredStr = requiredNodeVersion.join('.')
@@ -59,24 +59,48 @@ export const checkVersion = (): void => {
   }
 }
 
-const getNpmVersion = (): Promise<[number, number]> => {
+const parseVersion = (version: string): [number, number] => {
+  const [major, minor] = version
+    .trim()
+    .split('.')
+    .map((x) => Number.parseInt(x, 10))
+  return [major, minor]
+}
+
+// npm reports itself in npm_config_user_agent ("npm/10.9.0 node/v20.10.0 ...")
+// whenever it runs a package script, so no npm binary needs to be found on
+// the PATH. Outside npm, fall back to running the npm CLI that npm_execpath
+// names with the absolute path of the current node binary.
+const getNpmVersion = (): Promise<[number, number] | undefined> => {
+  const userAgent = process.env.npm_config_user_agent ?? ''
+  const fromUserAgent = /^npm\/(\d+\.\d+)/.exec(userAgent)
+  if (fromUserAgent !== null) {
+    return Promise.resolve(parseVersion(fromUserAgent[1]))
+  }
+
+  const npmCli = process.env.npm_execpath
+  if (npmCli === undefined || npmCli === '') {
+    return Promise.resolve(undefined)
+  }
+
   return new Promise((resolve, reject) => {
-    exec('npm --version', (error, stdout) => {
+    execFile(process.execPath, [npmCli, '--version'], (error, stdout) => {
       if (error) {
         reject(error)
       } else {
-        const [major, minor] = stdout
-          .trim()
-          .split('.')
-          .map((x) => parseInt(x, 10))
-        resolve([major, minor])
+        resolve(parseVersion(stdout))
       }
     })
   })
 }
 
 export const checkNpmVersion = async (): Promise<void> => {
-  const [major, minor] = await getNpmVersion()
+  const version = await getNpmVersion()
+  if (version === undefined) {
+    // Not started by npm, so there is no npm version to check.
+    return
+  }
+  const [major, minor] = version
   const [R, r] = requiredNpmVersion
 
   if (major < R || (major === R && minor < r)) {
@@ -101,5 +125,8 @@ const main = async (): Promise<void> => {
 export default main
 
 if (require.main === module) {
-  main()
+  main().catch((error: unknown) => {
+    console.error(error)
+    process.exit(1)
+  })
 }

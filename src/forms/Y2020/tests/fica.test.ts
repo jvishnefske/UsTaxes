@@ -7,6 +7,7 @@ import Schedule2 from '../irsForms/Schedule2'
 import Schedule3 from '../irsForms/Schedule3'
 import { claimableExcessSSTaxWithholding } from 'ustaxes/forms/Y2020/irsForms/Schedule3'
 import { testKit, commonTests } from '.'
+import { ssWagesTotal } from 'ustaxes/forms/excessSSTax'
 import { PersonRole } from 'ustaxes/core/data'
 
 beforeAll(() => {
@@ -47,9 +48,9 @@ describe('fica', () => {
           .validW2s()
           .reduce((sum, w2) => sum + w2.ssWithholding, 0)
         if (
-          f1040.wages() <= fica.maxIncomeSSTaxApplies ||
+          ssWagesTotal(f1040.validW2s()) <= fica.maxIncomeSSTaxApplies ||
           f1040.validW2s().some((w2) => w2.ssWithholding > fica.maxSSTax) ||
-          ssWithheld < fica.maxSSTax
+          ssWithheld <= fica.maxSSTax
         ) {
           // Should never give SS refund if W2 income below max threshold, some W2 has
           // withheld over the max, or there is no SS withholding to refund.
@@ -93,7 +94,7 @@ describe('fica', () => {
           income: 111,
           medicareIncome: 222,
           fedWithholding: 333,
-          ssWages: 111,
+          ssWages: fica.maxIncomeSSTaxApplies,
           ssWithholding: fica.maxSSTax,
           medicareWithholding: 555,
           stateWages: 666,
@@ -107,7 +108,7 @@ describe('fica', () => {
           income: 111,
           medicareIncome: 222,
           fedWithholding: 333,
-          ssWages: 111,
+          ssWages: fica.maxIncomeSSTaxApplies,
           ssWithholding: fica.maxSSTax,
           medicareWithholding: 555,
           stateWages: 666,
@@ -131,7 +132,7 @@ describe('fica', () => {
           income: 111,
           medicareIncome: 222,
           fedWithholding: 333,
-          ssWages: 111,
+          ssWages: fica.maxIncomeSSTaxApplies,
           ssWithholding: fica.maxSSTax,
           medicareWithholding: 555,
           stateWages: 666,
@@ -145,7 +146,7 @@ describe('fica', () => {
           income: 111,
           medicareIncome: 222,
           fedWithholding: 333,
-          ssWages: 111,
+          ssWages: fica.maxIncomeSSTaxApplies,
           // This person has already contributed to the max for their other w2 so the refund should equal this amount
           ssWithholding: 1000,
           medicareWithholding: 555,
@@ -160,7 +161,7 @@ describe('fica', () => {
           income: 111,
           medicareIncome: 222,
           fedWithholding: 333,
-          ssWages: 111,
+          ssWages: fica.maxIncomeSSTaxApplies,
           ssWithholding: fica.maxSSTax,
           medicareWithholding: 555,
           stateWages: 666,

@@ -91,3 +91,21 @@ describe('AMT', () => {
     expect(Math.round(f6251.l11())).toEqual(0)
   })
 })
+
+describe('AMT exemption, married filing separately', () => {
+  it('allows the full exemption up to the phase-out threshold', () => {
+    const information = cloneDeep(baseInformation)
+    information.taxPayer.filingStatus = FilingStatus.MFS
+    const f6251 = new F6251(new F1040(information, []))
+    expect(f6251.l4()).toBeLessThanOrEqual(523600)
+    expect(f6251.l5()).toEqual(57300)
+  })
+
+  it('leaves incomes over the threshold to the exemption worksheet', () => {
+    const information = cloneDeep(baseInformation)
+    information.taxPayer.filingStatus = FilingStatus.MFS
+    const f6251 = new F6251(new F1040(information, []))
+    const overThreshold = 523601 - (f6251.l4() ?? 0)
+    expect(f6251.l5(overThreshold)).toBeUndefined()
+  })
+})

@@ -255,9 +255,10 @@ export const amt = {
         }
         break
       case FilingStatus.MFS:
-        if (income <= 66650) {
-          return 63250
+        if (income <= 609350) {
+          return 66650
         }
+        break
     }
     // TODO: Handle "Exemption Worksheet"
     return undefined

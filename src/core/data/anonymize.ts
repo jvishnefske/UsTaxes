@@ -91,7 +91,7 @@ const anonymizeTaxPayer = (tp: TaxPayer): TaxPayer => ({
   contactEmail: tp.contactEmail === undefined ? undefined : 'a@b.com',
   contactPhoneNumber:
     tp.contactPhoneNumber === undefined ? undefined : '1234567890',
-  dependents: tp.dependents.map(anonymizeDependent),
+  dependents: tp.dependents.map((d, idx) => anonymizeDependent(d, idx)),
   primaryPerson:
     tp.primaryPerson === undefined
       ? undefined
@@ -126,10 +126,11 @@ const anonymizeK1 = (
 export const anonymizeInformation = (info: Information): Information => ({
   ...info,
   f1098es: info.f1098es.map(anonymizeF1098e),
-  f1099s: info.f1099s.map(anonymizeF1099),
-  f3921s: info.f3921s.map(anonymizeF3921),
-  individualRetirementArrangements:
-    info.individualRetirementArrangements.map(anonymizeIra),
+  f1099s: info.f1099s.map((f, idx) => anonymizeF1099(f, idx)),
+  f3921s: info.f3921s.map((f, idx) => anonymizeF3921(f, idx)),
+  individualRetirementArrangements: info.individualRetirementArrangements.map(
+    (ira, idx) => anonymizeIra(ira, idx)
+  ),
   refund:
     info.refund === undefined
       ? undefined
@@ -141,7 +142,9 @@ export const anonymizeInformation = (info: Information): Information => ({
   taxPayer: anonymizeTaxPayer(info.taxPayer),
   w2s: info.w2s.map(anonymizeW2),
   realEstate: info.realEstate.map(anonymizeRealEstate),
-  scheduleK1Form1065s: info.scheduleK1Form1065s.map(anonymizeK1)
+  scheduleK1Form1065s: info.scheduleK1Form1065s.map((k1, idx) =>
+    anonymizeK1(k1, idx)
+  )
 })
 
 export default (input: YearsTaxesState): YearsTaxesState => ({

@@ -6,26 +6,29 @@ on:
   pull_request:
     branches: [ master ]
 
+# Read-only by default; jobs that need more ask for it themselves.
 permissions:
-  pull-requests: write
-  contents: write
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     strategy:
       matrix:
         node-version: ['20']
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v2
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ matrix.node-version }}
-      # installs dependencies
-    - run: npm ci
+      # installs dependencies; no dependency needs its install scripts
+      # (core-js only prints a banner, fsevents is macOS-only)
+    - run: npm ci --ignore-scripts
       # build
     - name: Run ESLint
       run: npm run lint
@@ -35,7 +38,7 @@ jobs:
     - name: Run jest unit tests
       run: npm run test:report
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v2
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         directory: ./coverage
@@ -45,10 +48,13 @@ jobs:
     needs: [test]
     runs-on: ubuntu-latest
     if: ${{ github.actor == 'dependabot[bot]' }}
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Dependabot metadata
         id: metadata
-        uses: dependabot/fetch-metadata@v1.1.1
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
       - name: Enable auto-merge for Dependabot PRs

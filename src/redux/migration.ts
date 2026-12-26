@@ -37,17 +37,29 @@ export type USTStateV0 = {
   }
 }
 
-function migrateDependent(p: DependentV0): Dependent {
-  const birthYear = p.qualifyingInfo?.birthYear
+// Brings a dependent saved by any version up to the current shape. Fields
+// that are already set are kept, so running this on current data (as every
+// load from a file does) changes nothing.
+function migrateDependent(p: DependentV0 | Dependent): Dependent {
+  const { qualifyingInfo, ...rest } = p
+  const birthYear =
+    qualifyingInfo !== undefined && 'birthYear' in qualifyingInfo
+      ? qualifyingInfo.birthYear
+      : undefined
+  const current = p as Partial<Dependent>
   const q: Dependent = {
-    ...p,
-    qualifyingInfo: {
-      numberOfMonths: p.qualifyingInfo?.numberOfMonths ?? 0,
-      isStudent: p.qualifyingInfo?.isStudent ?? false
-    },
+    ...rest,
+    qualifyingInfo:
+      qualifyingInfo === undefined
+        ? undefined
+        : {
+            numberOfMonths: qualifyingInfo.numberOfMonths,
+            isStudent: qualifyingInfo.isStudent
+          },
     dateOfBirth:
-      birthYear !== undefined ? new Date(birthYear, 0, 1) : new Date(),
-    isBlind: false
+      current.dateOfBirth ??
+      (birthYear !== undefined ? new Date(birthYear, 0, 1) : new Date()),
+    isBlind: current.isBlind ?? false
   }
   return q
 }
@@ -79,7 +91,7 @@ export const migrateAgeAndBlindness = <S extends USTState>(state: S): S =>
         acc[year].taxPayer.spouse = migratePrimaryOrSpouse(spouse) as Spouse
       }
       acc[year].taxPayer.dependents = acc[year].taxPayer.dependents.map((d) =>
-        migrateDependent(d as DependentV0)
+        migrateDependent(d)
       )
     }
     return {

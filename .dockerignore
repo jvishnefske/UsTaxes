@@ -16,3 +16,12 @@ yarn-error.log*
 /.vscode
 /.husky/
 /src/redux/validation.json
+
+# never send these to the image build
+/.git
+/.github
+.env
+.env.*
+/build
+/coverage
+/src-tauri

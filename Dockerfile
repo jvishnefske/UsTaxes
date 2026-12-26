@@ -1,29 +1,29 @@
-FROM rust:1.76-slim-bookworm
+# Node.js comes from the official image, pinned by digest, instead of an
+# install script piped from the network.
+FROM node:20.20.2-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 AS node
 
-RUN mkdir -p /home/node/app
+FROM rust:1.76-slim-bookworm@sha256:80729b1687999357d0ff63e1e1e68a4f2f7a4788fdf51f23442feddd18eeef41
 
-RUN useradd -rm -d /home/node -s /bin/bash -g root -G sudo -u 1001 node
-
-RUN chown -R node /home/node
-
-RUN apt-get update && apt-get -y upgrade && apt-get install -y curl
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+  && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+  && node --version && npm --version \
+  && useradd -rm -d /home/node -s /bin/bash -g root -u 1001 node \
+  && mkdir -p /home/node/app \
+  && chown node /home/node/app
 
 USER node
-# Install nvm, node, npm
-ARG NVM_DIR="/home/node/.nvm"
-ARG NODE_VERSION=20.10.0
-RUN curl https://raw.githubusercontent.com/creationix/nvm/v0.38.0/install.sh | bash
-RUN . $NVM_DIR/nvm.sh && nvm install $NODE_VERSION --latest-npm
-ENV PATH $NVM_DIR/versions/node/v$NODE_VERSION/bin:$PATH
-
 WORKDIR /home/node/app
 
-ADD ./package.json ./package.json
-ADD ./package-lock.json ./package-lock.json
-ADD ./scripts ./scripts
-RUN npm ci
+COPY --chown=node package.json package-lock.json .npmrc ./
+# No dependency needs its install scripts (core-js only prints a banner,
+# fsevents is macOS-only).
+RUN npm ci --ignore-scripts
 
-ADD . .
-USER root
-RUN chown -R node /home/node/app
-USER node
+# Only what `npm run start` reads; nothing else from the build context.
+COPY --chown=node notice.js craco.config.js tsconfig.json tsconfig.path.json ./
+COPY --chown=node .eslintrc.js .eslintignore .prettierrc.json .prettierignore ./
+COPY --chown=node scripts ./scripts
+COPY --chown=node public ./public
+COPY --chown=node src ./src

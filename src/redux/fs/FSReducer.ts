@@ -1,8 +1,10 @@
 import { AnyAction, Reducer } from 'redux'
-import { migrateEachYear, migrateAgeAndBlindness } from '../migration'
-import { download, stateToString, stringToState } from '.'
+import log from 'ustaxes/core/log'
+import { run } from 'ustaxes/core/util'
+import { download, stateToString } from '.'
 import { USTState } from '../store'
 import { FSPersist, FSRecover } from './Actions'
+import { parseStateFile } from './parseStateFile'
 
 type PersistActions = FSPersist | FSRecover
 
@@ -23,17 +25,16 @@ export const fsReducer = <S extends USTState, A extends AnyAction>(
 
     switch (action.type) {
       case 'fs/recover': {
-        // we know now that the action is a FSRecover,
-        // so we can safely cast it to a FSRecover<USTSerializedState>.
-        return {
-          ...newState,
-          ...migrateAgeAndBlindness(
-            migrateEachYear(
-              // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-              stringToState(action.data)
-            )
-          )
-        } as S // migrations return any, must coerce.
+        // A file that can't be loaded leaves the current state as it is;
+        // the load screen checks the file first and says what is wrong.
+        const data = (action as FSRecover).data
+        return run(parseStateFile(data)).fold(
+          (errors): S => {
+            log.error('Could not load saved data', errors)
+            return newState
+          },
+          (loaded): S => ({ ...newState, ...loaded })
+        )
       }
       case 'fs/persist': {
         download(filename, stateToString(newState))

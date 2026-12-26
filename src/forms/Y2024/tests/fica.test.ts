@@ -6,6 +6,7 @@ import Schedule2 from '../irsForms/Schedule2'
 import Schedule3 from '../irsForms/Schedule3'
 import { displayRound } from 'ustaxes/core/irsForms/util'
 import { testKit, commonTests } from '.'
+import { ssWagesTotal } from 'ustaxes/forms/excessSSTax'
 import { FilingStatus, IncomeW2, PersonRole } from 'ustaxes/core/data'
 import { run } from 'ustaxes/core/util'
 import { blankState } from 'ustaxes/redux/reducer'
@@ -28,7 +29,7 @@ const sampleW2: IncomeW2 = {
   income: 111,
   medicareIncome: 222,
   fedWithholding: 333,
-  ssWages: 111,
+  ssWages: fica.maxIncomeSSTaxApplies,
   ssWithholding: fica.maxSSTax,
   medicareWithholding: 555,
   stateWages: 666,
@@ -99,9 +100,9 @@ describe('fica', () => {
           .map((w2) => w2.ssWithholding)
           .reduce((l, r) => l + r, 0)
         if (
-          f1040.wages() <= fica.maxIncomeSSTaxApplies ||
+          ssWagesTotal(f1040.validW2s()) <= fica.maxIncomeSSTaxApplies ||
           f1040.validW2s().some((w2) => w2.ssWithholding > fica.maxSSTax) ||
-          ssWithheld < fica.maxSSTax
+          ssWithheld <= fica.maxSSTax
         ) {
           // Should never give SS refund if W2 income below max threshold, some W2 has
           // withheld over the max, or there is no SS withholding to refund.
