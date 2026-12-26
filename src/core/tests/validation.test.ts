@@ -1,4 +1,4 @@
-import * as arbitraries from './arbitraries'
+import * as arbitraries from 'ustaxes/core/arbitraries'
 import * as fc from 'fast-check'
 import { Address, Dependent, Information, PrimaryPerson } from '../data'
 import log from '../log'

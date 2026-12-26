@@ -5,7 +5,7 @@ import fc from 'fast-check'
 import { useDispatch, YearsTaxesState } from 'ustaxes/redux'
 import { setInfo } from 'ustaxes/redux/actions'
 import { Information, TaxYears } from 'ustaxes/core/data'
-import * as arbitraries from 'ustaxes/core/tests/arbitraries'
+import * as arbitraries from 'ustaxes/core/arbitraries'
 import * as prand from 'pure-rand'
 import { useSelector } from 'react-redux'
 

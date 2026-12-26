@@ -7,7 +7,7 @@ import { createStateReturn } from '../../stateForms'
 import { ILWIT } from '../../stateForms/IL/ILWit'
 import { isLeft } from 'ustaxes/core/util'
 import StateForm from 'ustaxes/core/stateForms/Form'
-import * as arbitraries from 'ustaxes/core/tests/arbitraries'
+import * as arbitraries from 'ustaxes/core/arbitraries'
 import { fail } from 'assert'
 
 const withStateReturn = (
@@ -44,7 +44,9 @@ describe('il year 2020', () => {
         })
         withStateReturn(info, ctx, (_, stateForms) => {
           ctx.log(stateForms.map((f) => f.formName).join(';'))
-          expect(stateForms.filter((f) => f.formName === 'IL-WIT').length).toBe(
+          expect(
+            stateForms.filter((f) => f.formName === 'IL-WIT')
+          ).toHaveLength(
             Math.ceil(
               Math.max(
                 ...[PersonRole.PRIMARY, PersonRole.SPOUSE].map(

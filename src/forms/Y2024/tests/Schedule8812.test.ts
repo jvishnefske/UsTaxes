@@ -21,7 +21,7 @@ describe('Schedule 8812', () => {
     await commonTests.withValid1040((f1040) => {
       // If there are qualifying dependents, we must have a schedule 8812
       if (f1040.qualifyingDependents.qualifyingChildren().length > 0) {
-        expect(f1040.schedule8812).not.toBe(undefined)
+        expect(f1040.schedule8812).toBeDefined()
       }
     })
   })

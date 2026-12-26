@@ -1,5 +1,5 @@
 import * as fc from 'fast-check'
-import * as arbitraries from 'ustaxes/core/tests/arbitraries'
+import * as arbitraries from 'ustaxes/core/arbitraries'
 import { isLeft, isRight, right } from 'ustaxes/core/util'
 import { stateToString } from 'ustaxes/redux/fs'
 import { parseStateFile } from 'ustaxes/redux/fs/parseStateFile'

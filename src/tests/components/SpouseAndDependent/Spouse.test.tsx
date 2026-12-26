@@ -196,8 +196,10 @@ describe('SpouseInfo', () => {
     userEvent.type(spouse.dateOfBirthField()!, '03011989')
 
     // expect saved values to be formatted correctly
-    expect(await spousePage.rendered().findByText('Sally K Ride'))
-    expect(spousePage.rendered().getByText('123-45-6789'))
+    expect(
+      await spousePage.rendered().findByText('Sally K Ride')
+    ).toBeInTheDocument()
+    expect(spousePage.rendered().getByText('123-45-6789')).toBeInTheDocument()
 
     // expect ssn error to be gone
     expect(

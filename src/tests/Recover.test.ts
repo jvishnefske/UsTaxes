@@ -1,5 +1,5 @@
 import * as fc from 'fast-check'
-import * as arbitraries from 'ustaxes/core/tests/arbitraries'
+import * as arbitraries from 'ustaxes/core/arbitraries'
 import fs from 'fs'
 import path from 'path'
 import { isLeft, run } from 'ustaxes/core/util'

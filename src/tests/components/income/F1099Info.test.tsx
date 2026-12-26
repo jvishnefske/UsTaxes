@@ -154,20 +154,36 @@ describe('F1099Info', () => {
       )
     })
 
-    it('Form Type', () => {
+    it('Form Type', async () => {
       const { selectOption, buttonClick } = setup()
 
       buttonClick('Add')
-      selectOption('Form Type', '1099-B')
+      selectOption('Form Type', Income1099Type.B)
       buttonClick('Save')
+
+      // The form type is chosen, so only the recipient still asks for a
+      // selection, and the 1099-B fields are shown.
+      await waitFor(() => {
+        expect(screen.getAllByText('Make a selection')).toHaveLength(1)
+      })
+      expect(screen.getAllByLabelText(/Proceeds/).length).toBeGreaterThan(0)
     })
 
-    it('Recipient', () => {
-      const { selectOption, buttonClick } = setup()
+    it('Recipient', async () => {
+      const { selectOption, buttonClick } = setup({
+        ...blankState,
+        taxPayer: testInformationState.taxPayer
+      })
 
       buttonClick('Add')
-      selectOption('Recipient', 'John')
+      selectOption('Recipient', PersonRole.PRIMARY)
       buttonClick('Save')
+
+      // The recipient is chosen, so only the form type still asks for a
+      // selection.
+      await waitFor(() => {
+        expect(screen.getAllByText('Make a selection')).toHaveLength(1)
+      })
     })
 
     it('saves information', async () => {

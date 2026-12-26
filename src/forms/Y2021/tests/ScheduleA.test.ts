@@ -19,7 +19,7 @@ describe('ScheduleA', () => {
       // If the deduction is more than standard, we must have a schedule A
       // Note dependents of other taxpayers may still itemize.
       if ((f1040.l12a() ?? 0) > standardDeduction) {
-        expect(f1040.scheduleA).not.toBe(undefined)
+        expect(f1040.scheduleA).toBeDefined()
       }
     })
   })
