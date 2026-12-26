@@ -7,6 +7,10 @@ export interface SocialSecurityLimits {
   maxIncomeSSTaxApplies: number
 }
 
+// Social security wages (W-2 box 3) on the given W-2s.
+export const ssWagesTotal = (w2s: IncomeW2[]): number =>
+  w2s.reduce((sum, w2) => sum + w2.ssWages, 0)
+
 /**
  * Social security tax withheld beyond the yearly maximum that one person can
  * claim on Schedule 3 (excess social security tax withheld).
@@ -23,7 +27,7 @@ export const excessSSTaxWithholding = (
 ): number => {
   const own = w2s.filter((w2) => w2.personRole === role)
   const withheld = own.reduce((sum, w2) => sum + w2.ssWithholding, 0)
-  const ssWages = own.reduce((sum, w2) => sum + w2.ssWages, 0)
+  const ssWages = ssWagesTotal(own)
   if (
     ssWages <= limits.maxIncomeSSTaxApplies ||
     withheld <= limits.maxSSTax ||

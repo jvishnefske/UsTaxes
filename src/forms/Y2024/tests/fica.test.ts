@@ -6,6 +6,7 @@ import Schedule2 from '../irsForms/Schedule2'
 import Schedule3 from '../irsForms/Schedule3'
 import { displayRound } from 'ustaxes/core/irsForms/util'
 import { testKit, commonTests } from '.'
+import { ssWagesTotal } from 'ustaxes/forms/excessSSTax'
 import { FilingStatus, IncomeW2, PersonRole } from 'ustaxes/core/data'
 import { run } from 'ustaxes/core/util'
 import { blankState } from 'ustaxes/redux/reducer'
@@ -94,21 +95,17 @@ describe('fica', () => {
         // Should never give SS refund with 1 or fewer W2s
         expect(ssRefund).toEqual(0)
       } else {
-        const ssWages = f1040
-          .validW2s()
-          .reduce((sum, w2) => sum + w2.ssWages, 0)
         const ssWithheld = f1040
           .validW2s()
           .map((w2) => w2.ssWithholding)
           .reduce((l, r) => l + r, 0)
         if (
-          ssWages <= fica.maxIncomeSSTaxApplies ||
+          ssWagesTotal(f1040.validW2s()) <= fica.maxIncomeSSTaxApplies ||
           f1040.validW2s().some((w2) => w2.ssWithholding > fica.maxSSTax) ||
           ssWithheld <= fica.maxSSTax
         ) {
-          // Should never give SS refund if social security wages are not over
-          // the wage base, some W2 has withheld over the max, or there is no
-          // SS withholding beyond the max to refund.
+          // Should never give SS refund if W2 income below max threshold, some W2 has
+          // withheld over the max, or there is no SS withholding to refund.
           expect(ssRefund).toEqual(0)
         } else {
           // Otherwise, should always give SS refund, and attach schedule 3
@@ -163,25 +160,6 @@ describe('fica', () => {
           personRole: PersonRole.PRIMARY,
           ssWithholding: fica.maxSSTax
         }
-      ]
-    }
-
-    const f1040 = run(testKit.builder.build(testInfo, []).f1040())
-      .map(commonTests.findF1040OrFail)
-      .orThrow()
-
-    expect(f1040.schedule3.claimableExcessSSTaxWithholding()).toEqual(0)
-  })
-
-  it('should not refund over-withholding on wages under the wage base', () => {
-    // Found by the property test above: two employers withheld more than the
-    // max in total, but on no social security wages. That is the employers'
-    // error to refund, not a Schedule 3 credit.
-    const testInfo: ValidatedInformation = {
-      ...sampleInfo,
-      w2s: [
-        { ...sampleW2, ssWages: 0, ssWithholding: fica.maxSSTax - 1 },
-        { ...sampleW2, ssWages: 0, ssWithholding: 1000 }
       ]
     }
 

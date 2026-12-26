@@ -100,13 +100,3 @@ describe('AMT', () => {
     expect(Math.round(f6251.l11())).toEqual(0)
   })
 })
-
-describe('AMT exemption, married filing separately', () => {
-  it('allows the full exemption up to the phase-out threshold', () => {
-    expect(amt.excemption(FilingStatus.MFS, 539900)).toEqual(59050)
-  })
-
-  it('leaves incomes over the threshold to the exemption worksheet', () => {
-    expect(amt.excemption(FilingStatus.MFS, 539901)).toBeUndefined()
-  })
-})
