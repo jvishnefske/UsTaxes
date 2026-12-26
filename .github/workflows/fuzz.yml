@@ -52,6 +52,7 @@ jobs:
           esac
           case "$seconds" in
             ''|*[!0-9]*) echo "seconds must be a whole number" >&2; exit 1 ;;
+            *) ;;
           esac
           echo "seconds=$seconds" >> "$GITHUB_OUTPUT"
       - name: Fuzz ${{ matrix.target }}
@@ -62,8 +63,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p fuzz-artifacts
-          npx ts-node ./scripts/setup.ts
-          npx craco test --watchAll=false --verbose "src/fuzz/$TARGET" 2>&1 | tee "fuzz-artifacts/$TARGET.log"
+          ./node_modules/.bin/ts-node ./scripts/setup.ts
+          ./node_modules/.bin/craco test --watchAll=false --verbose "src/fuzz/$TARGET" 2>&1 | tee "fuzz-artifacts/$TARGET.log"
       - name: Keep the failing case
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

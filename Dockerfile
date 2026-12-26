@@ -8,9 +8,8 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
   && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
-  && node --version && npm --version
-
-RUN useradd -rm -d /home/node -s /bin/bash -g root -u 1001 node \
+  && node --version && npm --version \
+  && useradd -rm -d /home/node -s /bin/bash -g root -u 1001 node \
   && mkdir -p /home/node/app \
   && chown node /home/node/app
 

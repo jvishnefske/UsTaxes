@@ -72,23 +72,23 @@ const anyText: fc.Arbitrary<string> = fc.oneof(
   )
 )
 
-const expectLoadedOrRefused = (file: string): void => {
-  const result = parseStateFile(file)
-  if (isLeft(result)) {
-    expect(result.left.length).toBeGreaterThan(0)
-    result.left.forEach((message) => expect(typeof message).toBe('string'))
-  } else {
-    // Whatever loads must save and load back to the same data.
-    expect(parseStateFile(stateToString(result.right))).toEqual(result)
-  }
-}
-
 describe('fuzz: saved data file', () => {
   it(
     'turns any text into tax data or reasons, never an exception',
     () => {
       fc.assert(
-        fc.property(anyText, expectLoadedOrRefused),
+        fc.property(anyText, (file) => {
+          const result = parseStateFile(file)
+          if (isLeft(result)) {
+            expect(result.left.length).toBeGreaterThan(0)
+            result.left.forEach((message) =>
+              expect(typeof message).toBe('string')
+            )
+          } else {
+            // Whatever loads must save and load back to the same data.
+            expect(parseStateFile(stateToString(result.right))).toEqual(result)
+          }
+        }),
         fuzzParameters(seeds.map((s): [string] => [s]))
       )
     },
@@ -111,6 +111,7 @@ describe('fuzz: saved data file', () => {
   )
 
   it('loads every seed file in the corpus', () => {
-    seeds.forEach((file) => expect(isRight(parseStateFile(file))).toBe(true))
+    const refused = seeds.filter((file) => isLeft(parseStateFile(file)))
+    expect(refused).toEqual([])
   })
 })

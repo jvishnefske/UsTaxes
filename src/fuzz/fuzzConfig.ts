@@ -1,6 +1,6 @@
 import * as fc from 'fast-check'
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 
 /**
  * Shared settings for the fuzz targets in this folder.

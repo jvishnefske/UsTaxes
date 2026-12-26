@@ -64,37 +64,32 @@ function registerValidSW(swUrl, config) {
     })
 }
 
-function checkValidServiceWorker(swUrl, config) {
+async function checkValidServiceWorker(swUrl, config) {
   // Check if the service worker can be found. If it can't reload the page.
-  fetch(swUrl, {
-    headers: { 'Service-Worker': 'script' }
-  })
-    .then((response) => {
-      // Ensure service worker exists, and that we really are getting a JS file.
-      const contentType = response.headers.get('content-type')
-      if (
-        response.status === 404 ||
-        (contentType != null && contentType.indexOf('javascript') === -1)
-      ) {
-        // No service worker found. Probably a different app. Reload the page.
-        navigator.serviceWorker.ready
-          .then((registration) => registration.unregister())
-          .then(() => {
-            window.location.reload()
-          })
-          .catch((error) => {
-            console.error('Error during service worker unregistration:', error)
-          })
-      } else {
-        // Service worker found. Proceed as normal.
-        registerValidSW(swUrl, config)
-      }
+  let response
+  try {
+    response = await fetch(swUrl, {
+      headers: { 'Service-Worker': 'script' }
     })
-    .catch(() => {
-      console.log(
-        'No internet connection found. App is running in offline mode.'
-      )
-    })
+  } catch {
+    console.log('No internet connection found. App is running in offline mode.')
+    return
+  }
+
+  // Ensure service worker exists, and that we really are getting a JS file.
+  const contentType = response.headers.get('content-type')
+  if (
+    response.status === 404 ||
+    (contentType != null && contentType.indexOf('javascript') === -1)
+  ) {
+    // No service worker found. Probably a different app. Reload the page.
+    const registration = await navigator.serviceWorker.ready
+    await registration.unregister()
+    window.location.reload()
+  } else {
+    // Service worker found. Proceed as normal.
+    registerValidSW(swUrl, config)
+  }
 }
 
 export function register(config) {
@@ -113,7 +108,9 @@ export function register(config) {
 
       if (isLocalhost) {
         // This is running on localhost. Let's check if a service worker still exists or not.
-        checkValidServiceWorker(swUrl, config)
+        checkValidServiceWorker(swUrl, config).catch((error) => {
+          console.error('Error while checking the service worker:', error)
+        })
 
         // Add some additional logging to localhost, pointing developers to the
         // service worker/PWA documentation.

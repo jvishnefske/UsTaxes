@@ -1,5 +1,5 @@
 import { ValidateFunction } from 'ajv'
-import _ from 'lodash'
+import isPlainObject from 'lodash/isPlainObject'
 import { Information, TaxYear, TaxYears } from 'ustaxes/core/data'
 import * as validators from 'ustaxes/core/data/validate'
 import { Either, enumKeys, left, right } from 'ustaxes/core/util'
@@ -21,7 +21,7 @@ import {
 
 type JsonRecord = Record<string, unknown>
 
-const isRecord = (x: unknown): x is JsonRecord => _.isPlainObject(x)
+const isRecord = (x: unknown): x is JsonRecord => isPlainObject(x)
 
 const taxYears: TaxYear[] = enumKeys(TaxYears)
 
