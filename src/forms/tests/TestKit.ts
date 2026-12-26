@@ -4,11 +4,11 @@ import fc, { Parameters } from 'fast-check'
 import { Information, Asset, TaxYear, TaxYears } from 'ustaxes/core/data'
 import Form from 'ustaxes/core/irsForms/Form'
 import { run } from 'ustaxes/core/util'
-import * as arbitraries from 'ustaxes/core/tests/arbitraries'
+import * as arbitraries from 'ustaxes/core/arbitraries'
 import * as ustarbitraries from 'ustaxes/tests/arbitraries'
 import { localPDFs } from 'ustaxes/core/tests/LocalForms'
-import fs from 'fs/promises'
-import path from 'path'
+import fs from 'node:fs/promises'
+import path from 'node:path'
 import { PDFDocument } from 'pdf-lib'
 import { insertFormDataToPdfs } from 'ustaxes/core/irsForms'
 import { CreateForms, yearFormBuilder } from '../YearForms'
@@ -16,6 +16,12 @@ import { PDFDownloader } from 'ustaxes/core/pdfFiller/pdfHandler'
 import { ValidatedInformation } from '../F1040Base'
 
 const logsDir = path.resolve(__dirname, '../../../logs/errors')
+
+// This might take a long time as many pdfs have to be rendered
+// So by default just run for 1 minute max and hope
+const pdfPropertyParams: Parameters<[Information, Asset<Date>[]]> = {
+  interruptAfterTimeLimit: 60 * 1000
+}
 
 export default class TestKit {
   year: TaxYear
@@ -86,11 +92,7 @@ export default class TestKit {
    */
   with1040Pdfs = async (
     f: (pdfs: PDFDocument[], info: Information, assets: Asset<Date>[]) => void,
-    params: Parameters<[Information, Asset<Date>[]]> = {
-      // This might take a long time as many pdfs have to be rendered
-      // So by default just run for 1 minute max and hope
-      interruptAfterTimeLimit: 60 * 1000
-    }
+    params: Parameters<[Information, Asset<Date>[]]> = pdfPropertyParams
   ): Promise<void> =>
     await this.with1040Assert(async (forms, info, assets) => {
       const pdfs = await insertFormDataToPdfs(forms, this.downloader)

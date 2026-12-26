@@ -205,7 +205,7 @@ describe('W2JobInfo', () => {
 
     expect(
       screen.getByText(/Filing status is set to Married Filing Separately./)
-    )
+    ).toBeInTheDocument()
   })
 
   it('saves information', async () => {

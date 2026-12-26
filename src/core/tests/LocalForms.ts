@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib'
 import { PDFDownloader } from 'ustaxes/core/pdfFiller/pdfHandler'
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
+import path from 'node:path'
 import { TaxYear } from 'ustaxes/core/data'
 
 const localPath = (url: string) => path.join(__dirname, '../../../public', url)

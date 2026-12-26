@@ -10,10 +10,12 @@ import {
 export const security = (): Arbitrary<Security> =>
   fc.string({ minLength: 1, maxLength: 5 }).map((name) => ({ name }))
 
-export const securities = (config = { minLength: 1 }): Arbitrary<Security[]> =>
+export const securities = (
+  config: { minLength?: number } = {}
+): Arbitrary<Security[]> =>
   fc
     .set(fc.string({ minLength: 1, maxLength: 5 }), {
-      minLength: config.minLength
+      minLength: config.minLength ?? 1
     })
     .map((names) => names.map((name) => ({ name })))
 

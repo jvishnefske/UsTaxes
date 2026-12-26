@@ -30,7 +30,9 @@ export default class YearStatusBarMethods extends DomMethods {
     } else {
       const year = this.yearDropdownButton()?.textContent?.trim()
       if (year !== undefined) {
-        return enumKeys(TaxYears).find((v) => TaxYears[v] === parseInt(year))
+        return enumKeys(TaxYears).find(
+          (v) => TaxYears[v] === Number.parseInt(year, 10)
+        )
       } else {
         throw new Error('Cannot read year in form')
       }

@@ -75,9 +75,9 @@ export default class CommonTests<F1040 extends F1040Base> {
 
     it('should arrange attachments according to sequence order', async () => {
       await this.testKit.with1040Assert((forms) => {
-        expect(forms.sort((a, b) => a.sequenceIndex - b.sequenceIndex)).toEqual(
-          forms
-        )
+        expect(
+          [...forms].sort((a, b) => a.sequenceIndex - b.sequenceIndex)
+        ).toEqual(forms)
         return Promise.resolve()
       })
     })

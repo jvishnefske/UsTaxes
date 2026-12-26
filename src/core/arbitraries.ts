@@ -1,10 +1,9 @@
 import * as fc from 'fast-check'
 import { Arbitrary } from 'fast-check'
-import locationPostalCodes from '../data/locationPostalCodes'
-import { QuestionTagName, questionTagNames, Responses } from '../data'
-import * as types from '../data'
-import * as util from '../util'
-import _ from 'lodash'
+import locationPostalCodes from './data/locationPostalCodes'
+import { QuestionTagName, questionTagNames, Responses } from './data'
+import * as types from './data'
+import * as util from './util'
 import {
   ValidatedInformation,
   ValidatedTaxpayer
@@ -13,11 +12,11 @@ import { blankYearTaxesState, YearsTaxesState } from 'ustaxes/redux'
 
 const lower: Arbitrary<string> = fc
   .integer({ min: 0x61, max: 0x7a })
-  .map((n) => String.fromCharCode(n))
+  .map((n) => String.fromCodePoint(n))
 
 const upper: Arbitrary<string> = fc
   .integer({ min: 0x41, max: 0x5a })
-  .map((n) => String.fromCharCode(n))
+  .map((n) => String.fromCodePoint(n))
 
 export const word: Arbitrary<string> = fc
   .array(fc.oneof(lower, upper))
@@ -224,16 +223,13 @@ const propertyType: Arbitrary<types.PropertyTypeName> = fc.constantFrom(
 
 const propertyExpenses: Arbitrary<
   Partial<{ [K in types.PropertyExpenseTypeName]: number }>
-> = fc.set(propExpenseTypeName).chain((es) =>
-  fc
-    .array(expense, { minLength: es.length, maxLength: es.length })
-    .map((nums) =>
-      _.chain(es)
-        .zipWith(nums, (e, num) => [e, num])
-        .fromPairs()
-        .value()
-    )
-)
+> = fc
+  .set(propExpenseTypeName)
+  .chain((es) =>
+    fc
+      .array(expense, { minLength: es.length, maxLength: es.length })
+      .map((nums) => Object.fromEntries(es.map((e, i) => [e, nums[i]])))
+  )
 
 const f1098e: Arbitrary<types.F1098e> = fc
   .tuple(maxWords(2), interest)
