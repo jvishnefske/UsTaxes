@@ -1,0 +1,207 @@
+{
+  "assets": [
+    {
+      "name": "EXAMPLE",
+      "positionType": "Security",
+      "openPrice": 100,
+      "openDate": "2020-02-03T00:00:00.000Z",
+      "openFee": 1,
+      "quantity": 10,
+      "closePrice": 120,
+      "closeDate": "2023-06-01T00:00:00.000Z",
+      "closeFee": 1
+    }
+  ],
+  "Y2019": {
+    "f1099s": [],
+    "w2s": [],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "dependents": []
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": [],
+    "healthSavingsAccounts": [],
+    "credits": [],
+    "individualRetirementArrangements": []
+  },
+  "Y2020": {
+    "f1099s": [],
+    "w2s": [],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "dependents": []
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": [],
+    "healthSavingsAccounts": [],
+    "credits": [],
+    "individualRetirementArrangements": []
+  },
+  "Y2021": {
+    "f1099s": [],
+    "w2s": [],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "dependents": []
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": [],
+    "healthSavingsAccounts": [],
+    "credits": [],
+    "individualRetirementArrangements": []
+  },
+  "Y2022": {
+    "f1099s": [],
+    "w2s": [],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "dependents": []
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": [],
+    "healthSavingsAccounts": [],
+    "credits": [],
+    "individualRetirementArrangements": []
+  },
+  "Y2024": {
+    "f1099s": [],
+    "w2s": [],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "dependents": []
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": [],
+    "healthSavingsAccounts": [],
+    "credits": [],
+    "individualRetirementArrangements": []
+  },
+  "Y2023": {
+    "f1099s": [
+      {
+        "type": "INT",
+        "form": {
+          "income": 120
+        },
+        "payer": "Example Bank",
+        "personRole": "PRIMARY"
+      }
+    ],
+    "w2s": [
+      {
+        "occupation": "Engineer",
+        "income": 85000,
+        "medicareIncome": 85000,
+        "fedWithholding": 9000,
+        "employer": {
+          "EIN": "001234567",
+          "employerName": "Example Co",
+          "address": {
+            "address": "1 Example St",
+            "city": "Exampleville",
+            "state": "AL",
+            "zip": "35004"
+          }
+        },
+        "personRole": "PRIMARY",
+        "ssWages": 85000,
+        "ssWithholding": 5270,
+        "medicareWithholding": 1232.5,
+        "state": "AL",
+        "stateWages": 85000,
+        "stateWithholding": 3000
+      }
+    ],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "filingStatus": "MFJ",
+      "primaryPerson": {
+        "firstName": "Alex",
+        "lastName": "Example",
+        "ssid": "400000001",
+        "isBlind": false,
+        "dateOfBirth": "1980-05-01T00:00:00.000Z",
+        "role": "PRIMARY",
+        "address": {
+          "address": "1 Example St",
+          "city": "Exampleville",
+          "state": "AL",
+          "zip": "35004"
+        },
+        "isTaxpayerDependent": false
+      },
+      "spouse": {
+        "firstName": "Sam",
+        "lastName": "Example",
+        "ssid": "400000002",
+        "isBlind": false,
+        "dateOfBirth": "1982-07-15T00:00:00.000Z",
+        "role": "SPOUSE",
+        "isTaxpayerDependent": false
+      },
+      "dependents": [
+        {
+          "firstName": "Jo",
+          "lastName": "Example",
+          "ssid": "400000003",
+          "isBlind": false,
+          "dateOfBirth": "2015-03-02T00:00:00.000Z",
+          "role": "DEPENDENT",
+          "relationship": "Child",
+          "qualifyingInfo": {
+            "numberOfMonths": 12,
+            "isStudent": false
+          }
+        }
+      ],
+      "contactEmail": "alex@example.com",
+      "contactPhoneNumber": "5555550100"
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": [
+      {
+        "state": "AL"
+      }
+    ],
+    "healthSavingsAccounts": [
+      {
+        "label": "HSA",
+        "coverageType": "family",
+        "contributions": 3000,
+        "personRole": "PRIMARY",
+        "startDate": "2023-01-01T00:00:00.000Z",
+        "endDate": "2023-12-31T00:00:00.000Z",
+        "totalDistributions": 0,
+        "qualifiedDistributions": 0
+      }
+    ],
+    "credits": [],
+    "individualRetirementArrangements": []
+  },
+  "activeYear": "Y2023"
+}

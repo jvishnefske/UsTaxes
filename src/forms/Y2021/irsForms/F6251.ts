@@ -193,8 +193,6 @@ export default class F6251 extends F1040Attachment {
       case FilingStatus.MFS:
         if (l4 <= 523600) {
           return 57300
-        } else {
-          return 57300
         }
         break
     }

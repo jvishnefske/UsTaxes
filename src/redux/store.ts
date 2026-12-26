@@ -44,7 +44,7 @@ export type USTState = NonNullable<PersistedState> & YearsTaxesState
 
 // A key that must indicate a date value.
 // eg: dateOfBirth, or openDate
-const dateKey = /(^date)|(Date)/
+export const dateKey = /(^date)|(Date)/
 
 const serializeDeserialize =
   (f: (d: Date | string) => Date | string) =>

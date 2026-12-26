@@ -127,7 +127,7 @@ const help = () => {
   `)
 }
 
-const main = () => {
+const main = async (): Promise<void> => {
   const args = process.argv.slice(2)
   process.argv.forEach((a) => console.log(a))
 
@@ -136,9 +136,12 @@ const main = () => {
     process.exit()
   }
 
-  generate(args[0])
+  await generate(args[0])
 }
 
 if (require.main === module) {
-  main()
+  main().catch((error: unknown) => {
+    console.error(error)
+    process.exit(1)
+  })
 }

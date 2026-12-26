@@ -1,14 +1,18 @@
 import { Check } from '@material-ui/icons'
+import { Alert } from '@material-ui/lab'
 import { ReactElement, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { fsRecover } from 'ustaxes/redux/fs/Actions'
 import { LoadRaw } from 'ustaxes/redux/fs/Load'
+import { parseStateFile } from 'ustaxes/redux/fs/parseStateFile'
+import { run } from 'ustaxes/core/util'
 import SaveToFile from './SaveToFile'
 import ClearLocalStorage from './ClearLocalStorage'
 
 const UserSettings = (): ReactElement => {
   const dispatch = useDispatch()
   const [done, setDone] = useState(false)
+  const [loadErrors, setLoadErrors] = useState<string[]>([])
 
   return (
     <>
@@ -26,10 +30,13 @@ const UserSettings = (): ReactElement => {
       <LoadRaw
         startIcon={done ? <Check /> : undefined}
         accept="*.json"
-        handleData={(state) => {
+        handleData={(contents) => {
           if (!done) {
-            dispatch(fsRecover(state))
-            setDone(true)
+            run(parseStateFile(contents)).fold(setLoadErrors, () => {
+              setLoadErrors([])
+              dispatch(fsRecover(contents))
+              setDone(true)
+            })
           }
         }}
         variant="contained"
@@ -37,6 +44,16 @@ const UserSettings = (): ReactElement => {
       >
         Load
       </LoadRaw>
+      {loadErrors.length > 0 && (
+        <Alert severity="error">
+          This file could not be loaded:
+          <ul>
+            {loadErrors.slice(0, 10).map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
       <h3>Delete data</h3>
       <ClearLocalStorage variant="contained" color="primary">
         Clear Local Storage

@@ -1,0 +1,72 @@
+{
+  "Y2019": {
+    "f1099s": [],
+    "w2s": [],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "dependents": []
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": []
+  },
+  "Y2020": {
+    "f1099s": [],
+    "w2s": [],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "dependents": []
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": []
+  },
+  "Y2021": {
+    "f1099s": [],
+    "w2s": [],
+    "estimatedTaxes": [],
+    "realEstate": [],
+    "taxPayer": {
+      "filingStatus": "S",
+      "primaryPerson": {
+        "firstName": "Alex",
+        "lastName": "Example",
+        "ssid": "400000001",
+        "role": "PRIMARY",
+        "address": {
+          "address": "1 Example St",
+          "city": "Exampleville",
+          "state": "AL",
+          "zip": "35004"
+        },
+        "isTaxpayerDependent": false
+      },
+      "dependents": [
+        {
+          "firstName": "Jo",
+          "lastName": "Example",
+          "ssid": "400000003",
+          "role": "DEPENDENT",
+          "relationship": "Child",
+          "qualifyingInfo": {
+            "numberOfMonths": 12,
+            "isStudent": false,
+            "birthYear": 2015
+          }
+        }
+      ]
+    },
+    "questions": {},
+    "f1098es": [],
+    "f3921s": [],
+    "scheduleK1Form1065s": [],
+    "stateResidencies": []
+  },
+  "assets": []
+}

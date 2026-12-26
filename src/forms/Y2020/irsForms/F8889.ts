@@ -163,7 +163,7 @@ export default class F8889 extends F1040Attachment {
      */
     this.calculatePerMonthLimits()
     return Math.round(
-      this.perMonthContributions.amount.reduce((a, b) => a + b) / 12
+      this.perMonthContributions.amount.reduce((a, b) => a + b, 0) / 12
     )
   }
 

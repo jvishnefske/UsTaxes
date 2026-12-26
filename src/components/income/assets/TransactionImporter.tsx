@@ -3,6 +3,10 @@ import { Button, Grid, useMediaQuery } from '@material-ui/core'
 import { useDispatch } from 'ustaxes/redux'
 import * as actions from 'ustaxes/redux/actions'
 import { preflightCsv, preflightCsvAll } from 'ustaxes/data/csvImport'
+import {
+  parseTransactionRow,
+  transactionFields
+} from 'ustaxes/data/transactionImport'
 import { LoadRaw } from 'ustaxes/redux/fs/Load'
 import DataTable, { TableColumn } from 'react-data-table-component'
 import { Alert } from '@material-ui/lab'
@@ -10,20 +14,10 @@ import {
   Portfolio,
   Position,
   processTransactions,
-  Side,
   Transaction,
   TransactionError
 } from 'ustaxes/data/transactions'
-import {
-  Either,
-  EitherMethods,
-  isLeft,
-  left,
-  pure,
-  pureLeft,
-  right,
-  run
-} from 'ustaxes/core/util'
+import { Either, EitherMethods, pure, pureLeft, run } from 'ustaxes/core/util'
 import { Asset } from 'ustaxes/core/data'
 import ConfigurableDataTable, { ColumnDef } from './ConfigurableDataTable'
 
@@ -90,12 +84,12 @@ const field = (name: string, required = true): ColumnDef => ({ name, required })
 
 // The fields that must be set by the user after importing a CSV file
 const fields: ColumnDef[] = [
-  field('Asset Name'),
-  field('Transaction date'),
-  field('Buy or Sell'),
-  field('Price per unit'),
-  field('Quantity'),
-  field('Fee / commissions', false)
+  field(transactionFields.assetName),
+  field(transactionFields.date),
+  field(transactionFields.side),
+  field(transactionFields.price),
+  field(transactionFields.quantity),
+  field(transactionFields.fee, false)
 ]
 
 export const TransactionImporter = (): ReactElement => {
@@ -141,108 +135,8 @@ export const TransactionImporter = (): ReactElement => {
     )
   }
 
-  const parseRow = (row: string[]): Either<string[], Transaction> => {
-    const assignments = fieldAssignments as string[]
-
-    const date: Either<string, Date> = (() => {
-      const dateStr = row[assignments.indexOf('Transaction date')]
-      try {
-        return right(new Date(dateStr.slice(0, 10)))
-      } catch (e) {
-        return left(
-          `Parsing transaction date value (${
-            row[assignments.indexOf('Transaction date')]
-          }) as date failed`
-        )
-      }
-    })()
-
-    const quantity: Either<string, number> = (() => {
-      const quantityStr = row[assignments.indexOf('Quantity')]
-      const v = parseFloat(quantityStr)
-      if (isNaN(v)) {
-        return left(`Could not parse quantity value (${quantityStr}) as number`)
-      } else {
-        return right(v)
-      }
-    })()
-
-    const price: Either<string, number> = (() => {
-      const priceStr = row[assignments.indexOf('Price per unit')]
-      const v = parseFloat(priceStr)
-      if (isNaN(v)) {
-        return left(`Could not parse price value (${priceStr}) as number`)
-      } else {
-        return right(v)
-      }
-    })()
-
-    const side: Either<string, Side> = (() => {
-      const cell = row[assignments.indexOf('Buy or Sell')].toLowerCase()
-      if (cell === 'buy') {
-        return right('BUY')
-      }
-      if (cell === 'sell') {
-        return right('SELL')
-      }
-      return left(`Could not parse value ${cell} as buy or sell`)
-    })()
-
-    const feeIdx = assignments.indexOf('Fee / commissions')
-
-    const fee: Either<string, number | undefined> = (() => {
-      if (feeIdx < 0) {
-        return right(undefined)
-      }
-      const feeStr = row[feeIdx]
-      const v = parseFloat(feeStr)
-      if (isNaN(v)) {
-        return left(`Could not parse fee value (${feeStr}) as number`)
-      } else {
-        return right(v)
-      }
-    })()
-
-    // Either is a fail-fast construct, so
-    // we dont (yet) have a way to nicely combine
-    // errors.
-    const errors = []
-
-    if (isLeft(date)) {
-      errors.push(date.left)
-    }
-    if (isLeft(quantity)) {
-      errors.push(quantity.left)
-    }
-    if (isLeft(price)) {
-      errors.push(price.left)
-    }
-    if (isLeft(side)) {
-      errors.push(side.left)
-    }
-
-    // bad if condition necessary for typechecking below.
-    if (
-      isLeft(date) ||
-      isLeft(quantity) ||
-      isLeft(price) ||
-      isLeft(side) ||
-      isLeft(fee)
-    ) {
-      return left(errors)
-    } else {
-      return right({
-        security: {
-          name: row[assignments.indexOf('Asset Name')]
-        },
-        date: date.right.toISOString().slice(0, 10),
-        quantity: quantity.right,
-        price: price.right,
-        side: side.right,
-        fee: fee.right
-      })
-    }
-  }
+  const parseRow = (row: string[]): Either<string[], Transaction> =>
+    parseTransactionRow(row, fieldAssignments)
 
   const addToPortfolio = () =>
     run(preflightCsvAll(rawContents)).fold(

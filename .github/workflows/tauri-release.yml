@@ -3,60 +3,70 @@ on:
   push:
     tags:
       - app-v*
+
+# Read-only by default; the publish job asks for release write access itself.
+permissions:
+  contents: read
+
 jobs:
   publish-tauri:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
         platform: [macos-latest, ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.platform }}
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: setup node
-      uses: actions/setup-node@v2
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 20
     - name: Get the version
       id: get_version
-      run: echo ::set-output name=VERSION::__VERSION__
+      run: echo "VERSION=__VERSION__" >> "$GITHUB_OUTPUT"
       shell: bash
       ## https://github.com/tauri-apps/tauri/blob/76187298c1d52dc764c5192c6a770a65f44b82ab/.github/workflows/smoke-test-prod.yml
-      ## Following that example, we cache directories for both cargo and node. 
-      ## The cache action will check caches before these directories are required, and update the caches if necessary 
+      ## Following that example, we cache directories for both cargo and node.
+      ## The cache action will check caches before these directories are required, and update the caches if necessary
       ## at the end of the job (after cargo install and node install if those are necessary).
     - name: cache rust bin
       id: cache_rust_bin
-      uses: actions/cache@v1
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cargo/bin/
         key: ${{ runner.OS }}-xbuild-bin-${{ hashFiles('**/Cargo.toml') }}
     - name: cache rust registry/index
       id: cache_rust_reg_index
-      uses: actions/cache@v1
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cargo/registry/index
         key: ${{ runner.OS }}-xbuild-reg-index-${{ hashFiles('**/Cargo.toml') }}-
     - name: cache rust registry/cache
       id: cache_rust_reg_cache
-      uses: actions/cache@v1
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cargo/registry/cache/
         key: ${{ runner.OS }}-xbuild-reg-cache-${{ hashFiles('**/Cargo.toml') }}-
     - name: install Rust stable
-      uses: actions-rs/toolchain@v1
-      with:
-        toolchain: stable
-        profile: minimal
+      # rustup ships on every GitHub-hosted runner
+      run: |
+        rustup toolchain install stable --profile minimal
+        rustup default stable
+      shell: bash
     - name: install dependencies (ubuntu only)
       if: matrix.platform == 'ubuntu-latest'
       run: |
         sudo apt-get update
         sudo apt-get install -y libgtk-3-dev webkit2gtk-4.0 libappindicator3-dev librsvg2-dev patchelf
+      # no dependency needs its install scripts (core-js only prints a banner,
+      # fsevents is a prebuilt macOS binary)
     - name: install app dependencies
-      run: npm ci
+      run: npm ci --ignore-scripts
     - name: build it
       run: npm run desktop-release
-    - uses: tauri-apps/tauri-action@dev
+    - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
