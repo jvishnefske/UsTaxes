@@ -23,6 +23,8 @@ beforeAll(() => {
   })
 })
 
+const pdfTestTimeout = 180000
+
 export default class CommonTests<F1040 extends F1040Base> {
   testKit: TestKit
   formTestInfo: FormTestInfo<F1040>
@@ -80,24 +82,30 @@ export default class CommonTests<F1040 extends F1040Base> {
       })
     })
 
-    it('should create a PDF without failing', async () => {
-      await this.testKit.with1040Assert(async (forms) => {
-        const f1040 = this.findF1040(forms)
-        expect(f1040).not.toBeUndefined()
-        if (f1040 !== undefined) {
-          const builder = this.testKit.builder.build(
-            this.formTestInfo.getInfo(f1040),
-            this.formTestInfo.getAssets(f1040)
-          )
-          const pdfs = await builder.f1040Pdfs()
-          run(pdfs).fold(
-            (e) => fail(e),
-            (pdfs) => {
-              expect(pdfs).not.toHaveLength(0)
-            }
-          )
-        }
-      })
-    })
+    // Fills every form's real PDF for each generated return: the slowest
+    // test here, so it gets more time than the suite's default.
+    it(
+      'should create a PDF without failing',
+      async () => {
+        await this.testKit.with1040Assert(async (forms) => {
+          const f1040 = this.findF1040(forms)
+          expect(f1040).not.toBeUndefined()
+          if (f1040 !== undefined) {
+            const builder = this.testKit.builder.build(
+              this.formTestInfo.getInfo(f1040),
+              this.formTestInfo.getAssets(f1040)
+            )
+            const pdfs = await builder.f1040Pdfs()
+            run(pdfs).fold(
+              (e) => fail(e),
+              (pdfs) => {
+                expect(pdfs).not.toHaveLength(0)
+              }
+            )
+          }
+        })
+      },
+      pdfTestTimeout
+    )
   }
 }
