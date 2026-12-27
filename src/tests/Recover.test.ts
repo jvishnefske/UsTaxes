@@ -49,7 +49,16 @@ describe('parseStateFile', () => {
     ['[]', 'The file must hold a JSON object'],
     ['{"Y2023": 5}', '/Y2023: must be an object'],
     ['{"Y2023": {"w2s": {}}}', '/Y2023/w2s: must be a list'],
-    ['{"assets": [{"openDate": "soon"}]}', '/assets/0/openDate: must be a date']
+    [
+      '{"assets": [{"openDate": "soon"}]}',
+      '/assets/0/openDate: must be a date'
+    ],
+    // Found by fuzzing: an old-format birth year that is no year used to load
+    // as an invalid date, which then made saving the data throw.
+    ...['{}', '"2015"', '2015.5', '0', '1e20'].map((year): [string, string] => [
+      `{"Y2021": {"taxPayer": {"dependents": [{"qualifyingInfo": {"birthYear": ${year}}}]}}}`,
+      '/Y2021/taxPayer/dependents/0/qualifyingInfo/birthYear: must be a year from 1 to 9999'
+    ])
   ])('refuses %s with a reason', (file, reason) => {
     const result = parseStateFile(file)
     expect(isLeft(result) && result.left.join('\n')).toContain(reason)
