@@ -155,10 +155,12 @@ export const anonymizeInformation = (info: Information): Information => ({
 
 // Every tax year holds names, SSNs, addresses and account numbers, so every
 // year is anonymized, not only the ones that existed when this was written.
-export default (input: YearsTaxesState): YearsTaxesState => {
+const anonymize = (input: YearsTaxesState): YearsTaxesState => {
   const output = { ...input }
   for (const year of enumKeys(TaxYears)) {
     output[year] = anonymizeInformation(input[year])
   }
   return output
 }
+
+export default anonymize
