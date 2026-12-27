@@ -2,6 +2,7 @@ import { PDFDocument, PDFField, PDFCheckBox } from 'pdf-lib'
 import { readFile } from 'fs/promises'
 import * as path from 'path'
 import _ from 'lodash'
+import { runMain } from './cli'
 
 const loadFile = async (path: string): Promise<PDFDocument> => {
   const file = await readFile(path)
@@ -63,7 +64,7 @@ const fieldFunction = (field: PDFField, index: number): [string, string] => {
   return [code, functionName]
 }
 
-const buildSource = (doc: PDFDocument, formName: string): string => {
+export const buildSource = (doc: PDFDocument, formName: string): string => {
   const functions = doc.getForm().getFields().map(fieldFunction)
   const [impls, functionNames] = _.unzip(functions)
   const className = normalizeName(formName)
@@ -108,7 +109,7 @@ export default make${className}
 `
 }
 
-const generate = async (
+export const generate = async (
   inFile: string,
   outFile: string | undefined = undefined
 ): Promise<void> => {
@@ -127,7 +128,7 @@ const help = () => {
   `)
 }
 
-const main = async (): Promise<void> => {
+export const main = async (): Promise<void> => {
   const args = process.argv.slice(2)
   process.argv.forEach((a) => console.log(a))
 
@@ -140,8 +141,5 @@ const main = async (): Promise<void> => {
 }
 
 if (require.main === module) {
-  main().catch((error: unknown) => {
-    console.error(error)
-    process.exit(1)
-  })
+  runMain(main)
 }

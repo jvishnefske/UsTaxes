@@ -13,8 +13,10 @@ import {
   Address,
   IncomeW2,
   Property,
-  ScheduleK1Form1065
+  ScheduleK1Form1065,
+  TaxYears
 } from '.'
+import { enumKeys } from 'ustaxes/core/util'
 
 const anonymizePerson = (person: Person): Person => {
   const roles = [
@@ -95,7 +97,11 @@ const anonymizeTaxPayer = (tp: TaxPayer): TaxPayer => ({
   primaryPerson:
     tp.primaryPerson === undefined
       ? undefined
-      : { ...tp.primaryPerson, ...anonymizePerson(tp.primaryPerson) },
+      : {
+          ...tp.primaryPerson,
+          ...anonymizePerson(tp.primaryPerson),
+          address: anonymizeAddress(tp.primaryPerson.address, 'home')
+        },
   spouse:
     tp.spouse === undefined
       ? undefined
@@ -147,9 +153,14 @@ export const anonymizeInformation = (info: Information): Information => ({
   )
 })
 
-export default (input: YearsTaxesState): YearsTaxesState => ({
-  ...input,
-  Y2019: anonymizeInformation(input.Y2019),
-  Y2020: anonymizeInformation(input.Y2020),
-  Y2021: anonymizeInformation(input.Y2021)
-})
+// Every tax year holds names, SSNs, addresses and account numbers, so every
+// year is anonymized, not only the ones that existed when this was written.
+const anonymize = (input: YearsTaxesState): YearsTaxesState => {
+  const output = { ...input }
+  for (const year of enumKeys(TaxYears)) {
+    output[year] = anonymizeInformation(input[year])
+  }
+  return output
+}
+
+export default anonymize

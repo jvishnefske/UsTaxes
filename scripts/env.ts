@@ -1,4 +1,5 @@
 import { execFile } from 'child_process'
+import { runMain } from './cli'
 
 // fs.cp since 16.7
 export const requiredNodeVersion = [16, 7]
@@ -125,8 +126,5 @@ const main = async (): Promise<void> => {
 export default main
 
 if (require.main === module) {
-  main().catch((error: unknown) => {
-    console.error(error)
-    process.exit(1)
-  })
+  runMain(main)
 }

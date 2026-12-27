@@ -59,6 +59,22 @@ const expectRecords = (x: unknown, path: string): string[] => {
   return x.flatMap((v, i) => expectRecord(v, `${path}/${i}`))
 }
 
+// Files saved before dates of birth existed give a dependent's birth year
+// instead; the migration turns it into January 1st of that year, so it has to
+// be a year a date can hold.
+const birthYearErrors = (qualifyingInfo: unknown, path: string): string[] => {
+  if (!isRecord(qualifyingInfo) || !('birthYear' in qualifyingInfo)) {
+    return []
+  }
+  const year = qualifyingInfo.birthYear
+  return typeof year === 'number' &&
+    Number.isInteger(year) &&
+    year >= 1 &&
+    year <= 9999
+    ? []
+    : [`${path}/birthYear: must be a year from 1 to 9999`]
+}
+
 const dependentErrors = (dependents: unknown, path: string): string[] => {
   if (!Array.isArray(dependents)) {
     return expectRecords(dependents, path)
@@ -66,7 +82,10 @@ const dependentErrors = (dependents: unknown, path: string): string[] => {
   const items: unknown[] = dependents
   return items.flatMap((d, i) =>
     isRecord(d)
-      ? expectRecord(d.qualifyingInfo, `${path}/${i}/qualifyingInfo`)
+      ? [
+          ...expectRecord(d.qualifyingInfo, `${path}/${i}/qualifyingInfo`),
+          ...birthYearErrors(d.qualifyingInfo, `${path}/${i}/qualifyingInfo`)
+        ]
       : [`${path}/${i}: must be an object`]
   )
 }
