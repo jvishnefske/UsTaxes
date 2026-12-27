@@ -104,6 +104,11 @@
     "*.{ts,js,tsx,jsx}": "eslint ./src --cache --fix"
   },
   "jest": {
+    "collectCoverageFrom": [
+      "src/**/*.{js,jsx,ts,tsx}",
+      "!src/**/*.d.ts",
+      "scripts/**/*.ts"
+    ],
     "moduleNameMapper": {
       "^ustaxes/(.*)": "<rootDir>/src/$1"
     },
