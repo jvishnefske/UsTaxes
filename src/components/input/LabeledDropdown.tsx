@@ -113,10 +113,13 @@ export const LabeledDropdown = <TFormValues extends FieldValues>(
   />
 )
 
+/** A row of locationPostalCodes: the state's name and its postal code. */
+type StatePostalCode = [string, State]
+
 export const USStateDropDown = <TFormValues extends FieldValues>(
   props: BaseDropdownProps<TFormValues>
 ): ReactElement => (
-  <GenericLabeledDropdown<[string, State], TFormValues>
+  <GenericLabeledDropdown<StatePostalCode, TFormValues>
     {...props}
     dropDownData={locationPostalCodes}
     valueMapping={([, code]) => code}
